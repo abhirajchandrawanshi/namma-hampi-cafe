@@ -3,8 +3,9 @@ import { motion } from 'framer-motion';
 
 const Contact = () => {
   return (
-    <section id="contact" className="py-24 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="contact" className="py-24 relative">
+      <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-transparent to-transparent pointer-events-none" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         <div className="text-center mb-16">
           <span className="text-cafe-500 font-medium tracking-wider uppercase text-sm mb-2 block">Reach Out</span>

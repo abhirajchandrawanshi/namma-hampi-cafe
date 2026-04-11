@@ -1,98 +1,133 @@
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import { useRef, useEffect } from 'react';
-
-const HERO_VIDEO_SRC =
-  'https://videos.pexels.com/video-files/2836752/2836752-hd_1920_1080_30fps.mp4';
-
-const HERO_FALLBACK_IMG =
-  'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80';
+import { useRef, useEffect, useState, useCallback } from 'react';
+import CafeScene3D from './CafeScene3D';
+import heroBgImg from '../assets/home page pic.jpg';
 
 const Hero = () => {
   const videoRef = useRef(null);
+  const sectionRef = useRef(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
 
-  /* Ensure autoplay on mount (some browsers block until muted+playsinline) */
+  const { scrollY } = useScroll();
+  const bgY = useTransform(scrollY, [0, 1000], [0, 300]);
+  const buttonOpacity = useTransform(scrollY, [0, 400], [1, 0]);
+
+  /* Automatically loads the fallback gracefully if local image missing */
   useEffect(() => {
-    const v = videoRef.current;
-    if (v) {
-      v.play().catch(() => {});
-    }
+    // optional logic can go here
   }, []);
+
+  /* Track scroll progress through the hero section (0 → 1) */
+  const handleScroll = useCallback(() => {
+    if (!sectionRef.current) return;
+    const rect = sectionRef.current.getBoundingClientRect();
+    const progress = Math.min(
+      Math.max(-rect.top / rect.height, 0),
+      1
+    );
+    setScrollProgress(progress);
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [handleScroll]);
 
   return (
     <section
+      ref={sectionRef}
       id="home"
       className="hero-section"
     >
-      {/* ── Video background ─────────────────────────────── */}
-      <div className="hero-bg">
-        <video
-          ref={videoRef}
-          className="hero-video"
-          src={HERO_VIDEO_SRC}
-          poster={HERO_FALLBACK_IMG}
-          muted
-          autoPlay
-          loop
-          playsInline
-          preload="auto"
+      {/* ── Image background ─────────────────────────────── */}
+      <div className="hero-bg overflow-hidden">
+        <motion.img
+          className="hero-img absolute w-full object-cover"
+          style={{ 
+            y: bgY, 
+            scale: 1.15, 
+            height: '130%', 
+            top: '-5%', 
+            objectPosition: 'center 25%' 
+          }}
+          initial={{ filter: 'brightness(1)' }}
+          whileHover={{ filter: 'brightness(1.1)', scale: 1.2 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          src={heroBgImg}
+          alt="Namma Hampi Cafe background"
         />
         {/* Dark overlay */}
         <div className="hero-overlay" />
       </div>
 
+      {/* ── 3D particle scene (layered above video, below text) ── */}
+      <div className="hero-3d-layer">
+        <CafeScene3D scrollProgress={scrollProgress} />
+      </div>
+
       {/* ── UI layer ─────────────────────────────────────── */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mt-20">
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center mt-32">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="bg-white/10 backdrop-blur-md border border-white/20 p-8 md:p-12 rounded-3xl shadow-2xl max-w-3xl mx-auto"
+          className="max-w-4xl mx-auto"
         >
-          <motion.span 
+          <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3, duration: 0.6 }}
-            className="uppercase tracking-[0.2em] text-cafe-100 text-sm font-semibold mb-6 block"
+            className="flex items-center justify-center gap-4 uppercase tracking-[0.2em] text-cafe-200 text-sm font-medium mb-4"
           >
-            Welcome to Hampi
-          </motion.span>
+            <span className="text-cafe-400">✧</span>
+            EST. 2019 <span className="text-cafe-400">·</span> HAMPI
+            <span className="text-cafe-400">✧</span>
+          </motion.div>
           
           <motion.h1 
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.5, duration: 0.8 }}
-            className="text-5xl md:text-7xl font-serif font-bold text-white mb-6 leading-tight drop-shadow-lg"
+            className="text-6xl md:text-8xl font-serif font-bold text-white mb-2 leading-tight drop-shadow-xl tracking-tight"
           >
-            Namma Hampi Cafe,<br />
-            <span className="text-cafe-300 italic font-medium">Authentic.</span>
+            Namma Hampi
           </motion.h1>
           
+          <motion.h2
+             initial={{ opacity: 0 }}
+             animate={{ opacity: 1 }}
+             transition={{ delay: 0.6, duration: 0.8 }}
+             className="text-3xl md:text-4xl font-serif italic text-cafe-400 mb-8 drop-shadow-lg font-medium"
+          >
+             Café & Roastery
+          </motion.h2>
+
           <motion.p 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.7, duration: 0.8 }}
-            className="text-lg md:text-xl text-cafe-100 mb-10 max-w-2xl mx-auto leading-relaxed"
+            className="text-lg md:text-xl text-cafe-100 mb-12 max-w-xl mx-auto leading-relaxed drop-shadow-md"
           >
-            Experience perfect moments in every cup. Sustainably sourced, meticulously roasted, and crafted with passion.
+            Hand-roasted single-origin coffees crafted in the heart of heritage.
           </motion.p>
           
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
+            style={{ opacity: buttonOpacity }}
             transition={{ delay: 0.9, duration: 0.6 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4"
+            className="flex flex-col sm:flex-row items-center justify-center gap-6"
           >
             <a 
               href="#menu" 
-              className="w-full sm:w-auto px-8 py-4 bg-cafe-500 hover:bg-cafe-600 text-white rounded-xl font-medium transition-all shadow-lg hover:shadow-xl hover:-translate-y-1 flex items-center justify-center gap-2 group"
+              className="w-full sm:w-auto px-10 py-3 bg-[#7a4c32] hover:bg-[#683f28] text-white rounded-full font-medium transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1 block sm:inline-block border border-transparent"
             >
               View Menu
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </a>
             <a 
               href="#about" 
-              className="w-full sm:w-auto px-8 py-4 bg-white/20 hover:bg-white/30 text-white rounded-xl font-medium transition-all backdrop-blur-md border border-white/30"
+              className="w-full sm:w-auto px-10 py-3 bg-white/5 hover:bg-white/10 text-white rounded-full font-medium transition-all backdrop-blur-md border border-white/20 block sm:inline-block"
             >
               Our Story
             </a>

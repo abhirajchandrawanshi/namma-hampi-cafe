@@ -24,7 +24,17 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'glass py-3' : 'bg-transparent py-5'}`}>
+    <motion.nav 
+      initial={false}
+      animate={{ 
+        backgroundColor: isScrolled ? "rgba(253, 248, 246, 0.95)" : "rgba(253, 248, 246, 0)",
+        backdropFilter: isScrolled ? "blur(16px)" : "blur(0px)",
+        boxShadow: isScrolled ? "0 4px 24px rgba(0, 0, 0, 0.06)" : "0 0px 0px rgba(0, 0, 0, 0)",
+        borderBottomColor: isScrolled ? "rgba(163, 124, 104, 0.15)" : "rgba(163, 124, 104, 0)" 
+      }}
+      transition={{ duration: 0.6, ease: "easeInOut" }}
+      className="fixed w-full z-50 border-b"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center">
           {/* Logo */}
@@ -34,7 +44,7 @@ const Navbar = () => {
               transition={{ duration: 0.3 }}
               src="/images/logo/humpi cafe logo.jpeg" 
               alt="Namma Hampi Cafe Logo" 
-              className="h-16 md:h-20 w-auto object-contain mix-blend-multiply" 
+              className="h-16 md:h-20 w-auto object-contain mix-blend-multiply drop-shadow-sm" 
             />
           </Link>
 
@@ -85,7 +95,7 @@ const Navbar = () => {
           </div>
         </motion.div>
       )}
-    </nav>
+    </motion.nav>
   );
 };
 
